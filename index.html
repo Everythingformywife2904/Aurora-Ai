@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURORA AI – Recruitment Center</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #080d18;
+    color: #e8efff;
+}
+
+header {
+    padding: 25px 35px;
+    background: #101a2d;
+    border-bottom: 1px solid #263c60;
+}
+
+header h1 {
+    color: #65baff;
+    letter-spacing: 5px;
+    margin: 0;
+}
+
+header p {
+    color: #879bbd;
+}
+
+.container {
+    padding: 30px;
+    max-width: 1500px;
+    margin: auto;
+}
+
+.stats {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.stat {
+    background: #121f35;
+    border: 1px solid #263c60;
+    padding: 20px;
+    border-radius: 12px;
+    flex: 1;
+    min-width: 150px;
+}
+
+.stat h2 {
+    color: #65baff;
+    margin: 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+    gap: 15px;
+}
+
+.project {
+    background: #111d31;
+    padding: 20px;
+    border: 1px solid #263c60;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.project:hover {
+    background: #1b3150;
+    border-color: #65baff;
+    transform: translateY(-3px);
+}
+
+.project h3 {
+    color: #65baff;
+}
+
+button {
+    background: #237ed0;
+    color: white;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #429ce9;
+}
+
+#applicants {
+    display: none;
+}
+
+.back {
+    margin-bottom: 20px;
+}
+
+.applicant {
+    background: #121f35;
+    border: 1px solid #263c60;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+
+.applicant h3 {
+    color: #65baff;
+}
+
+.email {
+    color: #8fcaff;
+    font-size: 14px;
+}
+
+.department {
+    color: #a6b8d5;
+    font-size: 13px;
+}
+
+.message {
+    background: #0b1425;
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.7;
+    margin-top: 12px;
+}
+
+.tag {
+    display: inline-block;
+    background: #173c60;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+footer {
+    padding: 30px;
+    text-align: center;
+    color: #7385a1;
+}
+
+#search {
+    width: 100%;
+    padding: 14px;
+    background: #111d31;
+    border: 1px solid #263c60;
+    border-radius: 8px;
+    color: white;
+    margin-bottom: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>AURORA AI</h1>
+    <p>INTERNAL RECRUITMENT & DEVELOPMENT CENTER</p>
+</header>
+
+<div class="container">
+
+<div id="dashboard">
+
+    <h2>Willkommen, Frau Wagner.</h2>
+    <p>Übersicht der Aurora-KI-Entwicklungsprojekte</p>
+
+    <div class="stats">
+        <div class="stat">
+            <h2>27</h2>
+            <p>Projektbereiche</p>
+        </div>
+
+        <div class="stat">
+            <h2>52</h2>
+            <p>Demo-Bewerbungen</p>
+        </div>
+
+        <div class="stat">
+            <h2>26</h2>
+            <p>Weibliche Demo-Profile</p>
+        </div>
+
+        <div class="stat">
+            <h2>26</h2>
+            <p>Männliche Demo-Profile</p>
+        </div>
+    </div>
+
+    <h2>Entwicklungsbereiche</h2>
+    <input id="search" placeholder="Aurora-Bereich suchen..." oninput="filterProjects()">
+
+    <div class="grid" id="projects"></div>
+
+</div>
+
+<div id="applicants">
+
+    <button class="back" onclick="goBack()">← Zurück</button>
+
+    <h2 id="projectTitle"></h2>
+    <p>Fiktive Bewerbungsprofile – interne Demonstration</p>
+
+    <input id="personSearch"
+    placeholder="Bewerber suchen..."
+    oninput="filterApplicants()">
+
+    <div id="applicantList"></div>
+
+</div>
+
+</div>
+
+<footer>
+    AURORA AI © 2026 | Recruitment Center
+    <br>
+    Alle Personen und Bewerbungen sind fiktive Demodaten.
+</footer>
+
+<script>
+
+const areas = [
+"Core Intelligence",
+"Neural Networks",
+"Machine Learning",
+"Deep Learning",
+"Cyber Security",
+"Data Science",
+"Language Processing",
+"Voice Intelligence",
+"Visual Recognition",
+"Robotics",
+"Automation",
+"AI Ethics",
+"Cloud Infrastructure",
+"Software Engineering",
+"Algorithm Research",
+"Memory Systems",
+"Digital Assistance",
+"Human Interaction",
+"AI Psychology",
+"Quantum Computing",
+"System Architecture",
+"Quality Assurance",
+"Interface Design",
+"Data Protection",
+"Research & Innovation",
+"AI Training",
+"Future Technologies"
+];
+
+const female = [
+"Emma","Sophia","Mia","Hannah","Lena","Laura",
+"Emily","Clara","Lea","Anna","Amelie","Sarah",
+"Julia","Nina","Lilly","Mila","Marie","Isabella",
+"Charlotte","Ella","Johanna","Nele","Alina","Elena",
+"Victoria","Paulina"
+];
+
+const femaleLast = [
+"Schneider","Müller","Fischer","Weber","Wagner",
+"Hoffmann","Schulz","Becker","Koch","Richter",
+"Klein","Wolf","Neumann","Schwarz","Zimmermann",
+"Braun","Krüger","Hartmann","Lange","Werner",
+"Krause","Meier","Lehmann","Schmitt","Köhler",
+"Roth"
+];
+
+const male = [
+"Leon","Noah","Luca","Finn","Ben","Paul",
+"Jonas","Elias","Felix","Max","David","Tim",
+"Julian","Alexander","Moritz","Henry","Luis",
+"Emil","Theo","Niklas","Tom","Simon","Jan",
+"Fabian","Matteo","Samuel"
+];
+
+const maleLast = [
+"Schmidt","Schneider","Meyer","Fischer","Weber",
+"Wagner","Becker","Hoffmann","Schulz","Koch",
+"Richter","Klein","Wolf","Neumann","Schwarz",
+"Zimmermann","Braun","Krüger","Hartmann","Lange",
+"Werner","Krause","Meier","Lehmann","Schmitt",
+"Köhler"
+];
+
+const specialties = [
+"KI-Architektur",
+"Neuronale Netze",
+"Datensicherheit",
+"Machine Learning",
+"Softwareentwicklung",
+"Sprachverarbeitung",
+"Forschung",
+"Robotik",
+"Algorithmen",
+"Cloud-Systeme",
+"KI-Training",
+"Datenanalyse",
+"Automatisierung",
+"Interface-Design",
+"Qualitätskontrolle",
+"Systemadministration",
+"KI-Ethik",
+"Bildverarbeitung",
+"Sprachmodelle",
+"Cyber Security",
+"Speicherentwicklung",
+"Prozessoptimierung",
+"Technologieentwicklung",
+"Digitale Assistenz",
+"Forschungsmanagement",
+"Deep Learning"
+];
+
+const applicants = [];
+
+function createApplicant(name, surname, gender, index) {
+
+    const department = specialties[index];
+
+    const first = name.toLowerCase();
+    const last = surname.toLowerCase();
+
+    return {
+        name: name + " " + surname,
+        gender: gender,
+        email: first + "." + last + "@example.com",
+        department: department,
+        number: index + 1,
+        message: `Sehr geehrte Frau Wagner,
+
+mein Name ist ${name} ${surname} und ich möchte mich hiermit für eine Mitarbeit am Projekt Aurora AI bewerben.
+
+Mein besonderes Interesse liegt im Bereich ${department}.
+
+Ich beschäftige mich gerne mit modernen Technologien, künstlicher Intelligenz und innovativen Entwicklungsmöglichkeiten.
+
+Ich würde mich freuen, meine Ideen und Fähigkeiten in das Aurora-KI-Projekt einbringen zu dürfen und gemeinsam an der Weiterentwicklung zu arbeiten.
+
+Mit freundlichen Grüßen
+
+${name} ${surname}`
+    };
+}
+
+female.forEach((name, i) => {
+    applicants.push(createApplicant(name, femaleLast[i], "Weiblich", i));
+});
+
+male.forEach((name, i) => {
+    applicants.push(createApplicant(name, maleLast[i], "Männlich", i));
+});
+
+const projects = document.getElementById("projects");
+
+function renderProjects(list = areas) {
+
+    projects.innerHTML = "";
+
+    list.forEach((area, index) => {
+
+        const div = document.createElement("div");
+        div.className = "project";
+
+        const title = document.createElement("h3");
+        title.textContent = "Aurora " + area;
+
+        const description = document.createElement("p");
+        description.textContent = "Entwicklungsbereich " + (index + 1);
+
+        const button = document.createElement("button");
+        button.textContent = "Bereich öffnen";
+
+        div.append(title, description, button);
+
+        div.onclick = () => openProject(area);
+
+        projects.appendChild(div);
+    });
+}
+
+function openProject(area) {
+
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("applicants").style.display = "block";
+
+    document.getElementById("projectTitle").textContent =
+        "Aurora " + area;
+
+    renderApplicants();
+}
+
+function renderApplicants(list = applicants) {
+
+    const container = document.getElementById("applicantList");
+
+    container.innerHTML = "";
+
+    list.forEach(person => {
+
+        const card = document.createElement("div");
+        card.className = "applicant";
+
+        const title = document.createElement("h3");
+        title.textContent = person.name;
+
+        const email = document.createElement("p");
+        email.className = "email";
+        email.textContent = "Demo-E-Mail: " + person.email;
+
+        const gender = document.createElement("span");
+        gender.className = "tag";
+        gender.textContent = person.gender;
+
+        const department = document.createElement("p");
+        department.className = "department";
+        department.textContent = "Bewerbung für: " + person.department;
+
+        const message = document.createElement("div");
+        message.className = "message";
+        message.style.whiteSpace = "pre-line";
+        message.textContent = person.message;
+
+        card.append(title, email, gender, department, message);
+
+        container.appendChild(card);
+    });
+}
+
+function filterProjects() {
+
+    const search = document.getElementById("search")
+        .value.toLowerCase();
+
+    renderProjects(
+        areas.filter(area =>
+            ("aurora " + area).toLowerCase().includes(search)
+        )
+    );
+}
+
+function filterApplicants() {
+
+    const search = document.getElementById("personSearch")
+        .value.toLowerCase();
+
+    const filtered = applicants.filter(person =>
+        (person.name + person.email + person.department)
+        .toLowerCase().includes(search)
+    );
+
+    renderApplicants(filtered);
+}
+
+function goBack() {
+
+    document.getElementById("applicants").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+
+}
+
+renderProjects();
+
+</script>
+
+</body>
+</html>
